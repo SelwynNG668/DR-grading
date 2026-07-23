@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the repository and the dataset used in your study."
+title: "DR Grading: a five-class diabetic retinopathy grading baseline"
+type: software
+version: 0.1.0
+date-released: 2026-07-23
+license: MIT
+authors:
+  - name: "SelwynNG668"
