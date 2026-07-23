@@ -50,7 +50,7 @@ Python 3.10 or newer is required. A CUDA GPU is recommended for real training,
 but CPU and Apple Silicon MPS are supported.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/DR-grading.git
+git clone https://github.com/SelwynNG668/DR-grading.git
 cd DR-grading
 
 python -m venv .venv

@@ -23,7 +23,7 @@
 
 ## Before publishing
 
-1. Replace `YOUR_USERNAME` in clone examples after creating the repository.
+1. Confirm clone examples use the current public repository URL.
 2. Review the staged Git file list.
 3. Run `ruff check .` and `pytest`.
 4. Run the synthetic smoke test in the README.
