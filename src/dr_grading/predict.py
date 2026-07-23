@@ -3,19 +3,16 @@
 from __future__ import annotations
 
 import argparse
-import csv
-from pathlib import Path
 
-import torch
-from PIL import Image
-
-from . import CLASS_NAMES
 from .checkpoint import load_checkpoint
 from .data import build_transform, discover_images
+from .inference import predict_images, write_predictions
 from .runtime import resolve_device
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the prediction command-line parser."""
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--input", required=True, help="Image file or directory.")
@@ -27,48 +24,27 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
-    if args.top_k not in range(1, 6):
-        raise ValueError("top-k must be between 1 and 5.")
-
     device = resolve_device(args.device)
     model, config, _ = load_checkpoint(args.checkpoint, device)
-    model.eval()
-    transform = build_transform(config.image_size, training=False)
-    results: list[dict[str, str | int | float]] = []
-
-    for image_path in discover_images(args.input):
-        with Image.open(image_path) as source:
-            tensor = transform(source.convert("RGB")).unsqueeze(0).to(device)
-        with torch.inference_mode():
-            probabilities = model(tensor).softmax(dim=1)[0]
-        scores, class_ids = probabilities.topk(args.top_k)
-        for rank, (class_id, score) in enumerate(
-            zip(class_ids.cpu().tolist(), scores.cpu().tolist(), strict=True), start=1
-        ):
-            results.append(
-                {
-                    "image": str(image_path),
-                    "rank": rank,
-                    "class_id": class_id,
-                    "class_name": CLASS_NAMES[class_id],
-                    "probability": score,
-                }
-            )
+    predictions = predict_images(
+        model,
+        discover_images(args.input),
+        build_transform(config.image_size, training=False),
+        device,
+        top_k=args.top_k,
+    )
 
     if args.output:
-        output_path = Path(args.output).expanduser().resolve()
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        with output_path.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=results[0].keys())
-            writer.writeheader()
-            writer.writerows(results)
-        print(f"wrote {len(results)} rows to {output_path}")
-    else:
-        for result in results:
-            print(
-                f"{result['image']} rank={result['rank']} class={result['class_id']} "
-                f"({result['class_name']}) probability={result['probability']:.4f}"
-            )
+        output_path = write_predictions(args.output, predictions)
+        print(f"wrote {len(predictions)} rows to {output_path}")
+        return
+
+    for prediction in predictions:
+        print(
+            f"{prediction.image} rank={prediction.rank} "
+            f"class={prediction.class_id} ({prediction.class_name}) "
+            f"probability={prediction.probability:.4f}"
+        )
 
 
 if __name__ == "__main__":

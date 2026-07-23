@@ -10,11 +10,13 @@ from torch.utils.data import DataLoader
 
 from .checkpoint import load_checkpoint
 from .data import FundusDataset, build_transform
+from .engine import run_epoch
 from .runtime import resolve_device
-from .train import run_epoch
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the evaluation command-line parser."""
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--data-root", required=True)
@@ -30,7 +32,9 @@ def main(argv: list[str] | None = None) -> None:
     device = resolve_device(args.device)
     model, config, _ = load_checkpoint(args.checkpoint, device)
     dataset = FundusDataset(
-        args.data_root, args.csv, build_transform(config.image_size, training=False)
+        args.data_root,
+        args.csv,
+        build_transform(config.image_size, training=False),
     )
     loader = DataLoader(
         dataset,
@@ -39,8 +43,8 @@ def main(argv: list[str] | None = None) -> None:
         num_workers=args.workers,
         pin_memory=device.type == "cuda",
     )
-    loss, metrics = run_epoch(model, loader, nn.CrossEntropyLoss(), device, None)
-    print(json.dumps({"loss": loss, **metrics}, indent=2))
+    result = run_epoch(model, loader, nn.CrossEntropyLoss(), device)
+    print(json.dumps(result.to_dict(), indent=2))
 
 
 if __name__ == "__main__":

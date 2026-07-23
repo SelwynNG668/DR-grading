@@ -29,7 +29,7 @@ metrics, checkpointing, folder inference, and Grad-CAM explanations.
 
 ```text
 DR-grading/
-├── src/dr_grading/       # Library and command-line programs
+├── src/dr_grading/       # Layered Python library and command-line programs
 ├── scripts/              # Synthetic smoke-test data generator
 ├── tests/                # Unit tests
 ├── docs/                 # Data, model, and Chinese quick-start docs
@@ -39,6 +39,10 @@ DR-grading/
 
 The repository intentionally does not contain patient data, pretrained
 checkpoints, hospital integrations, or credentials.
+
+The internal modules separate data access, models, training orchestration,
+inference, explainability, and command-line adapters. See
+[docs/architecture.md](docs/architecture.md) before extending the project.
 
 ## Installation
 
@@ -156,6 +160,28 @@ dr-explain \
 
 Grad-CAM is a qualitative debugging aid. A highlighted region is not a
 segmentation mask or clinical lesion annotation.
+
+## Python API
+
+The command-line programs are thin adapters around importable APIs. For
+example, another application can start a training run without invoking a
+subprocess:
+
+```python
+from pathlib import Path
+
+from dr_grading.training import TrainingConfig, train_model
+
+summary = train_model(
+    TrainingConfig(
+        data_root=Path("data/my_dataset"),
+        train_manifest=Path("data/my_dataset/train.csv"),
+        val_manifest=Path("data/my_dataset/val.csv"),
+        output_dir=Path("runs/resnet18"),
+    )
+)
+print(summary.best_macro_recall)
+```
 
 ## Smoke test without medical data
 

@@ -9,4 +9,8 @@ Contributions should remain focused on reproducible five-class DR grading.
    local paths, or institution-specific integrations.
 5. Describe scientific behavior changes separately from code cleanup.
 
+Keep command-line modules thin. Reusable behavior belongs in `data`, `model`,
+`engine`, `training`, `inference`, or `explainability`; CLI modules should
+parse arguments and call those APIs.
+
 By contributing, you agree that your code is provided under the MIT License.

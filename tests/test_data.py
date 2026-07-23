@@ -4,7 +4,7 @@ import pytest
 from PIL import Image
 
 from dr_grading.data import FundusDataset, ManifestError, build_transform
-from dr_grading.train import ensure_disjoint_splits
+from dr_grading.engine import ensure_disjoint_splits
 
 
 def write_manifest(path, rows):
