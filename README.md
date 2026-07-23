@@ -28,7 +28,7 @@ metrics, checkpointing, folder inference, and Grad-CAM explanations.
 ## Repository layout
 
 ```text
-dr-grading/
+DR-grading/
 ├── src/dr_grading/       # Library and command-line programs
 ├── scripts/              # Synthetic smoke-test data generator
 ├── tests/                # Unit tests
@@ -46,8 +46,8 @@ Python 3.10 or newer is required. A CUDA GPU is recommended for real training,
 but CPU and Apple Silicon MPS are supported.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/dr-grading.git
-cd dr-grading
+git clone https://github.com/YOUR_USERNAME/DR-grading.git
+cd DR-grading
 
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate

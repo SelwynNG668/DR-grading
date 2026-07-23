@@ -10,8 +10,8 @@
 CPU 和 Apple Silicon 的 MPS。
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/dr-grading.git
-cd dr-grading
+git clone https://github.com/YOUR_USERNAME/DR-grading.git
+cd DR-grading
 
 python -m venv .venv
 source .venv/bin/activate
